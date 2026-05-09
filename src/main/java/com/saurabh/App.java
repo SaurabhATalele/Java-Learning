@@ -1,53 +1,32 @@
 package com.saurabh;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
-import java.sql.Statement;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.hibernate.cfg.Configuration;
 
 public class App {
-
-    // PostgreSQL database credentials
-    static final String DB_URL = "jdbc:postgresql://localhost:5432/testdb";
-    static final String USER = "postgres";
-    static final String PASS = "1234";
-
     public static void main(String[] args) {
 
-        String query = "SELECT * FROM users";
+        Configuration config = new Configuration(); // Initialize the configiuration for session
+        config.configure(); // get the Configuration file and set the configuration for session
 
-        try {
-            // Load PostgreSQL JDBC Driver
-            Class.forName("org.postgresql.Driver");
+        SessionFactory factory = config.buildSessionFactory(); // Build the session factory
 
-            // Create connection
-            Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+        Session session = factory.openSession(); // Open the session
 
-            // Create statement
-            Statement stmt = conn.createStatement();
+        Transaction transaction = session.beginTransaction(); // Begin the transaction
 
-            // Execute query
-            ResultSet rs = stmt.executeQuery(query);
+        Users user = new Users(0, "Saurabh", "saurabh@email.com"); // create user object
 
-            // Read data
-            while (rs.next()) {
-                int id = rs.getInt("id");
-                String name = rs.getString("name");
-                String email = rs.getString("email");
+        session.persist(user); // Save the user object
 
-                System.out.println("ID: " + id);
-                System.out.println("Name: " + name);
-                System.out.println("Email: " + email);
-                System.out.println("-------------------");
-            }
+        transaction.commit(); // complete the transaction
 
-            // Close resources
-            rs.close();
-            stmt.close();
-            conn.close();
+        System.out.println("User created successfully"); // print the success message
 
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        session.close(); // close the session
+        factory.close(); // close the session factory
+
     }
 }
